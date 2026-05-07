@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block body_class %}register-bg{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-secondary text-white text-center py-4">
+                    <h3 class="mb-2"><i class="fas fa-user-plus me-2"></i>Create Account</h3>
+                    <p class="mb-0 opacity-75">Join our quiz community</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('register') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                {{ form.first_name.label(class="form-label fw-bold text-secondary") }}
+                                {{ form.first_name(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter first name") }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.first_name.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                {{ form.last_name.label(class="form-label fw-bold text-secondary") }}
+                                {{ form.last_name(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter last name") }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.last_name.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            {{ form.username.label(class="form-label fw-bold text-secondary") }}
+                            {{ form.username(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter username") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            {{ form.email.label(class="form-label fw-bold text-secondary") }}
+                            {{ form.email(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter email address", type="email") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            {{ form.password.label(class="form-label fw-bold text-secondary") }}
+                            {{ form.password(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter password") }}
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                {{ form.dob.label(class="form-label fw-bold text-secondary") }}
+                                <div class="input-group">
+                                    {{ form.dob(class="form-control form-control-lg border-0 shadow-sm", type="date", placeholder="YYYY-MM-DD", max="2008-12-31", min="1950-01-01") }}
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-calendar-alt text-secondary"></i></span>
+                                </div>
+                                {% if form.dob.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.dob.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text text-muted small">Select your date of birth using the calendar</div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                {{ form.phone.label(class="form-label fw-bold text-secondary") }}
+                                {{ form.phone(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter phone number") }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.phone.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {{ form.submit(class="btn btn-secondary btn-lg w-100 py-3 fw-bold shadow-sm") }}
+                    </form>
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <p class="mb-0">Already have an account? <a href="{{ url_for('home') }}" class="text-decoration-none fw-bold text-secondary">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Enhance date input with better UX
+document.addEventListener('DOMContentLoaded', function() {
+    const dobInput = document.querySelector('input[name="dob"]');
+
+    // Set default value to a reasonable date (18 years ago)
+    if (!dobInput.value) {
+        const today = new Date();
+        const eighteenYearsAgo = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+        const formattedDate = eighteenYearsAgo.toISOString().split('T')[0];
+        dobInput.value = formattedDate;
+    }
+
+    // Add visual feedback for date selection
+    dobInput.addEventListener('change', function() {
+        // Parse date more reliably across browsers (especially Firefox)
+        const parts = this.value.split('-');
+        const selectedDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        const today = new Date();
+        const age = today.getFullYear() - selectedDate.getFullYear();
+
+        // Reset validation
+        this.setCustomValidity('');
+
+        if (isNaN(selectedDate.getTime())) {
+            this.setCustomValidity('Please enter a valid date.');
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        } else if (age < 13) {
+            this.setCustomValidity('You must be at least 13 years old to register.');
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        } else if (age > 100) {
+            this.setCustomValidity('Please enter a valid date of birth.');
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        } else {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Format date input if it's text type
+    if (dobInput.type === 'text') {
+        dobInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 8) {
+                value = value.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+            } else if (value.length >= 6) {
+                value = value.replace(/(\d{4})(\d{2})/, '$1-$2-');
+            } else if (value.length >= 4) {
+                value = value.replace(/(\d{4})/, '$1-');
+            }
+            e.target.value = value;
+        });
+    }
+
+    // Auto-format phone number
+    const phoneInput = document.querySelector('input[name="phone"]');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            // Remove all non-numeric characters
+            let value = e.target.value.replace(/\D/g, '');
+
+            // Format as (XXX) XXX-XXXX
+            if (value.length >= 10) {
+                value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+            } else if (value.length >= 6) {
+                value = value.replace(/(\d{3})(\d{3})/, '($1) $2-');
+            } else if (value.length >= 3) {
+                value = value.replace(/(\d{3})/, '($1) ');
+            }
+
+            e.target.value = value;
+        });
+    }
+
+    // Real-time validation feedback
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.checkValidity()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+    });
+
+    // Debug form submission
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        console.log('Form submitted with data:', new FormData(form));
+    });
+});
+</script>
+{% endblock %}

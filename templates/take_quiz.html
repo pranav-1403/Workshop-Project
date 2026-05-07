@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Take Quiz{% endblock %}
+
+{% block body_class %}quiz-bg{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3><i class="fas fa-brain"></i> {{ quiz.title }}</h3>
+                    <p>{{ quiz.description }}</p>
+                    <div class="timer-container">
+                        <div class="timer-circle">
+                            <svg width="120" height="120" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="54" stroke="rgba(255, 255, 255, 0.2)" stroke-width="6" fill="none"/>
+                                <circle cx="60" cy="60" r="54" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-dasharray="339.292" stroke-dashoffset="0" id="timer-circle" style="filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))"/>
+                            </svg>
+                            <div class="timer-text">
+                                <span id="timer-seconds">45</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="question-counter mt-3">
+                        <span id="current-question">1</span> / {{ questions|length }}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" id="quiz-form">
+                        {% for question in questions %}
+                            <div class="question-card card mb-4 {% if loop.index > 1 %}d-none{% endif %}" data-question-id="{{ question.id }}" data-question-index="{{ loop.index }}">
+                                <div class="card-header bg-light">
+                                    <h5>Question {{ loop.index }}</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-4 fs-5">{{ question.question_text }}</p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3 p-3 border rounded option-card" onclick="selectOption(this, 'q{{ question.id }}_1')">
+                                                <input class="form-check-input d-none" type="radio" name="question_{{ question.id }}" value="1" id="q{{ question.id }}_1">
+                                                <label class="form-check-label w-100" for="q{{ question.id }}_1">
+                                                    <strong>A.</strong> {{ question.option1 }}
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-3 p-3 border rounded option-card" onclick="selectOption(this, 'q{{ question.id }}_2')">
+                                                <input class="form-check-input d-none" type="radio" name="question_{{ question.id }}" value="2" id="q{{ question.id }}_2">
+                                                <label class="form-check-label w-100" for="q{{ question.id }}_2">
+                                                    <strong>B.</strong> {{ question.option2 }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3 p-3 border rounded option-card" onclick="selectOption(this, 'q{{ question.id }}_3')">
+                                                <input class="form-check-input d-none" type="radio" name="question_{{ question.id }}" value="3" id="q{{ question.id }}_3">
+                                                <label class="form-check-label w-100" for="q{{ question.id }}_3">
+                                                    <strong>C.</strong> {{ question.option3 }}
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-3 p-3 border rounded option-card" onclick="selectOption(this, 'q{{ question.id }}_4')">
+                                                <input class="form-check-input d-none" type="radio" name="question_{{ question.id }}" value="4" id="q{{ question.id }}_4">
+                                                <label class="form-check-label w-100" for="q{{ question.id }}_4">
+                                                    <strong>D.</strong> {{ question.option4 }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div class="text-center d-none" id="submit-section">
+                            <button type="submit" class="btn btn-success btn-lg px-5 py-3 fw-bold shadow-sm"><i class="fas fa-paper-plane me-2"></i>Submit Quiz</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+let currentQuestionIndex = 0;
+const questions = document.querySelectorAll('.question-card');
+const totalQuestions = questions.length;
+const timerSeconds = 45;
+let timeLeft = timerSeconds;
+let timerInterval;
+const timerCircle = document.getElementById('timer-circle');
+const timerSecondsDisplay = document.getElementById('timer-seconds');
+const currentQuestionDisplay = document.getElementById('current-question');
+const submitSection = document.getElementById('submit-section');
+
+function startTimer() {
+    const circumference = 339.292; // 2 * π * 54
+    timeLeft = timerSeconds;
+    timerSecondsDisplay.textContent = timeLeft;
+    timerCircle.style.strokeDashoffset = '0';
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerSecondsDisplay.textContent = timeLeft;
+        const offset = circumference - (timeLeft / timerSeconds) * circumference;
+        timerCircle.style.strokeDashoffset = offset;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            nextQuestion();
+        }
+    }, 1000);
+}
+
+function selectOption(element, inputId) {
+    // Remove selected class from all options in current question
+    const currentQuestion = questions[currentQuestionIndex];
+    currentQuestion.querySelectorAll('.option-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+
+    // Add selected class to clicked option
+    element.classList.add('selected');
+
+    // Check the radio button
+    document.getElementById(inputId).checked = true;
+
+    // Wait a moment then go to next question
+    setTimeout(() => {
+        nextQuestion();
+    }, 500);
+}
+
+function nextQuestion() {
+    clearInterval(timerInterval);
+
+    // Hide current question
+    questions[currentQuestionIndex].classList.add('d-none');
+
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex < totalQuestions) {
+        // Show next question
+        questions[currentQuestionIndex].classList.remove('d-none');
+        currentQuestionDisplay.textContent = currentQuestionIndex + 1;
+        startTimer();
+    } else {
+        // Quiz finished
+        submitSection.classList.remove('d-none');
+        // Auto-submit after a short delay
+        setTimeout(() => {
+            document.getElementById('quiz-form').submit();
+        }, 2000);
+    }
+}
+
+function initQuiz() {
+    currentQuestionDisplay.textContent = '1';
+    startTimer();
+}
+
+document.addEventListener('DOMContentLoaded', initQuiz);
+</script>
+{% endblock %}

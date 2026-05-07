@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block body_class %}result-bg{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-warning text-white text-center">
+                    <h3><i class="fas fa-chart-bar"></i> Quiz Result</h3>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="mb-3">{{ quiz.title }}</h4>
+                    <div class="mb-4">
+                        <div class="display-4 text-primary mb-2">{{ result.score }}/{{ result.total_questions }}</div>
+                        <div class="progress mb-3" style="height: 30px;">
+                            {% set perc = (result.score / result.total_questions * 100)|round(1) %}
+                            <div class="progress-bar {% if perc >= 80 %}bg-success{% elif perc >= 60 %}bg-warning{% else %}bg-danger{% endif %} progress-bar-striped" role="progressbar" style="width: {{ perc }}%" aria-valuenow="{{ perc }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ "%.1f"|format(perc) }}%
+                            </div>
+                        </div>
+                        <p class="mb-1"><strong>Percentage:</strong> {{ "%.1f"|format(perc) }}%</p>
+                        <p class="mb-1"><strong>Date Taken:</strong> {{ result.date_taken.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% if perc >= 80 %}
+                            <div class="alert alert-success"><i class="fas fa-trophy"></i> Excellent! You did great!</div>
+                        {% elif perc >= 60 %}
+                            <div class="alert alert-warning"><i class="fas fa-star"></i> Good job! Keep improving!</div>
+                        {% else %}
+                            <div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> Try again! You can do better!</div>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary btn-lg"><i class="fas fa-home"></i> Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

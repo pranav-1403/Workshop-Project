@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block body_class %}dashboard-bg{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-home"></i> User Dashboard</h2>
+            <p>Welcome, {{ user.username }}! Ready to test your knowledge?</p>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-book-open fa-3x text-info mb-3"></i>
+                    <h4>{{ quizzes|length }}</h4>
+                    <p class="mb-0">Available Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                    <h4>{{ results|length }}</h4>
+                    <p class="mb-0">Quizzes Taken</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <h3><i class="fas fa-play"></i> Available Quizzes</h3>
+    {% if quizzes %}
+        <div class="row">
+            {% for quiz in quizzes %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ quiz.title }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ quiz.description or 'No description' }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-info">{{ quiz.questions|length }} Questions</span>
+                                <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary"><i class="fas fa-play"></i> Take Quiz</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> No quizzes available at the moment. Check back later!
+        </div>
+    {% endif %}
+    <h3><i class="fas fa-history"></i> Your Results</h3>
+    {% if results %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th><i class="fas fa-book"></i> Quiz</th>
+                        <th><i class="fas fa-check"></i> Score</th>
+                        <th><i class="fas fa-percentage"></i> Percentage</th>
+                        <th><i class="fas fa-calendar"></i> Date</th>
+                        <th><i class="fas fa-eye"></i> Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                        <tr>
+                            <td>{{ quiz_titles[result.quiz_id] }}</td>
+                            <td>{{ result.score }}/{{ result.total_questions }}</td>
+                            <td>
+                                {% set perc = (result.score / result.total_questions * 100)|round(1) %}
+                                <div class="progress" style="width: 100px;">
+                                    <div class="progress-bar {% if perc >= 80 %}bg-success{% elif perc >= 60 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ perc }}%" aria-valuenow="{{ perc }}" aria-valuemin="0" aria-valuemax="100">{{ perc }}%</div>
+                                </div>
+                            </td>
+                            <td>{{ result.date_taken.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><a href="{{ url_for('view_result', result_id=result.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i> View</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> You haven't taken any quizzes yet. Start with one above!
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

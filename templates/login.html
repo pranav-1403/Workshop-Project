@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block body_class %}login-bg{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white text-center py-4">
+                    <h3 class="mb-2"><i class="fas fa-sign-in-alt me-2"></i>Welcome Back</h3>
+                    <p class="mb-0 opacity-75">Login to your account</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-4">
+                            {{ form.username.label(class="form-label fw-bold text-primary") }}
+                            {{ form.username(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter username") }}
+                        </div>
+                        <div class="mb-4">
+                            {{ form.password.label(class="form-label fw-bold text-primary") }}
+                            {{ form.password(class="form-control form-control-lg border-0 shadow-sm", placeholder="Enter password") }}
+                        </div>
+                        {{ form.submit(class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow-sm") }}
+                    </form>
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <p class="mb-0">Don't have an account? <a href="{{ url_for('register') }}" class="text-decoration-none fw-bold text-primary">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
